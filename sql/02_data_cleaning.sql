@@ -1,9 +1,9 @@
-/* =============================================================
+﻿/* =============================================================
    Script  : 02_data_cleaning.sql
    Purpose : Load CSV files into staging (all text), then clean and
              convert the data into the typed tables.
-   Before  : Put the 9 Olist CSV files in C:\Users\Public\olist_data\
-             (run_project.ps1 does this automatically).
+   Before  : Put the 8 Olist CSV files in C:\Users\Public\olist_data\
+             (the script can be re-run safely).
    Concepts: staging pattern, BULK INSERT, TRY_CONVERT, NULLIF, TRIM,
              ROW_NUMBER de-duplication, transactions, foreign keys.
    ============================================================= */
@@ -145,6 +145,18 @@ GO
    Transform and load. NULLIF turns empty text into NULL.
    XACT_ABORT rolls the whole load back if any statement fails.
    ------------------------------------------------------------- */
+/* Make the script re-runnable: drop foreign keys and indexes from a
+   previous run, because they are re-created at the end. */
+DECLARE @sql NVARCHAR(MAX) = N'';
+SELECT @sql += N'ALTER TABLE ' + QUOTENAME(OBJECT_SCHEMA_NAME(parent_object_id)) + N'.'
+             + QUOTENAME(OBJECT_NAME(parent_object_id)) + N' DROP CONSTRAINT ' + QUOTENAME(name) + N';'
+FROM sys.foreign_keys;
+EXEC (@sql);
+DROP INDEX IF EXISTS IX_orders_customer ON dbo.orders;
+DROP INDEX IF EXISTS IX_orders_status_date ON dbo.orders;
+DROP INDEX IF EXISTS IX_items_product ON dbo.order_items;
+GO
+
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;
 
