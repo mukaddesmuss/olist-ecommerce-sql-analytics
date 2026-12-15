@@ -54,8 +54,10 @@ Items and reviews are aggregated to one row per order **before** joining
 (`vw_delivered_orders`), so a one-to-many join cannot multiply revenue.
 
 ## Findings
-> These figures were calculated from the same data by running the analysis
-> queries, translated to DuckDB. Confirm them against your SQL Server output.
+> These figures were calculated by running the analysis queries translated to
+> DuckDB. On SQL Server I re-checked the order, customer and revenue totals,
+> AOV and repeat rate (see the dashboard below); the remaining figures were
+> not re-run on SQL Server and should be confirmed there.
 
 **Sales**
 - 96,478 delivered orders, 93,358 customers, R$ 13.22M revenue, average order R$ 137.04.
@@ -86,6 +88,19 @@ Items and reviews are aggregated to one row per order **before** joining
 3. Run a win-back campaign for the "At risk high value" segment (query R02 gives a sample list).
 4. Review product quality and delivery for office_furniture.
 5. Plan stock and delivery capacity ahead of Black Friday.
+
+## Power BI dashboard
+`powerbi/Olist_Dashboard.pbix` connects to the SQL Server views
+(`vw_delivered_orders`, `vw_sales_items`, `vw_monthly_sales`, `vw_customer_rfm`).
+It has three pages: sales, customers (RFM) and delivery. The headline cards
+match the SQL results: revenue R$13.22M, AOV 137.04, repeat customers 3.00%.
+
+| Sales | Customers | Delivery |
+|---|---|---|
+| ![Sales](powerbi/screenshots/01_sales.png) | ![Customers](powerbi/screenshots/02_customers.png) | ![Delivery](powerbi/screenshots/03_delivery.png) |
+
+Open the file in Power BI Desktop and refresh the data (server `localhost\SQLEXPRESS`,
+database `OlistEcommerce`).
 
 ## Limitations
 Data ends in August 2018. There is no cost data, so profit cannot be measured.
